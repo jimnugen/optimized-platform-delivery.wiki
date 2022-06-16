@@ -16,14 +16,38 @@ In the IBMi Operating System Executables for the ILE Runtime Environment are sto
 ### Virtual Machines: (Java, Groovy, USCD Pascal)
 The code is delivered in form of an intermediate language (e.g. Java bytecoderespectively P-code)and requires a virtual machine to be executed on the target platform. Our method does not require this.
 ### ABAP
-The code is delivered in form of ABAP source files and requires an ABAP interpreter on the target platform. Our method does not require this.-
+The code is delivered in form of ABAP source files and requires an ABAP interpreter on the target platform. Our method does not require this.
 ### Function multi-versioning in GCC
 This is another method for creating the binaries statically, including some code (e.g. for special functions) for various platformsand is therefore quite different from our mentod. See the paragraphs on “Fat binaries” and “Compiling for multiple architectures” above. The binaries detect the special capabilities of a platform during runtime and execute the appropriate code. 
 ## Summary of the Invention
-We propose to generate software packageswith the binaries being replaced by platform independent intermediate code(e.g. by aLLVM assembly or LLVM bitcode)the platform specific binaries (executables and shared libraries) being represented by empty symbolic links, e.g. using ln-s “” libessl.so(backend)compilers for the supported platforms being added to the packages
-a persistent binary-to-platform matrix indicating existence and location of binaries for the supported platforms, see Figure 1.At the start of the programexecution, the loader will(see Figure 2)check the type of the current platformusing e.g. lscpuon Linux systemscheck whether there already exists an appropriate binary for the current platform (using the persistent binary-to-platformmatrix, see Figure 1)if there already exists an appropriate binaryfor the current platform:oredirect the empty symbolic link to point to that binary (e.g. redirect the empty symbolic link libessl.so to libessl_ppc64.so on an IBM Power system: ln -s libessl.so libessl_ppc64.so)oproceed with loading the binaryif there exists no appropriate binary for the current platform yet:ocreate the appropriate binary (e.g. libessl_ppc64.so) using the appropriate (backend)compiler for the current platform(e.g. ppc64)oupdate the binary-to-platform matrixto indicate the existence of the newly created platform specific binaryoredirect the empty symbolic link to point to that binary(see above)oproceed with loading thatbinary (see above)It is important to note, that after the first execution of a program on a specific platform, all requiredbinaries will be available and subsequent executions of that program can simply leverage these binariesas if they were provided from the outset.In another embodiment, a platform specific attribute is added to the binary files located in a file system(e.g. ppc64 to libessl.so), i.e. there might exist several binaries (one for each platform) with identical namesin the file system. The loader would then look for the platform specific binary using this new platform specific attributeand thenproceed analogous tothe link-based embodiment described above.This could be easily implemented leveraging the Alternate Data Streams feature of the Windows NTFS file system, see[3]empty linksplatform specific binariesx86PPC64ARMv8/usr/ibm/server/usr/ibm/server_x86/usr/ibm/server_ppc64NULL/usr/ibm/libessl.soNULL/usr/ibm/libessl_ppc64.so/usr/ibm/libessl_armv8.soFigure 1: binary-to-platform matrix indicating the existing binaries for each supported platform
+We propose to generate software packages with:
+- the binaries being replaced by platform independent intermediate code(e.g. by aLLVM assembly or LLVM bitcode)
+- the platform specific binaries (executables and shared libraries) being represented by empty symbolic links, e.g. using ln-s “” libessl.so
+- (backend)compilers for the supported platforms being added to the packages
+- a persistent binary-to-platform matrix indicating existence and location of binaries for the supported platforms, see Figure 1.
+
+At the start of the program execution, the loader will(see Figure 2)
+- check the type of the current platformusing e.g. lscpuon Linux systems
+- check whether there already exists an appropriate binary for the current platform (using the persistent binary-to-platform matrix, see Figure 1)
+- if there already exists an appropriate binaryfor the current platform
+   - redirect the empty symbolic link to point to that binary (e.g. redirect the empty symbolic link libessl.so to libessl_ppc64.so on an IBM Power system: ln -s libessl.so libessl_ppc64.so)
+   - proceed with loading the binary
+- if there exists no appropriate binary for the current platform yet
+   - create the appropriate binary (e.g. libessl_ppc64.so) using the appropriate (backend)compiler for the current platform(e.g. ppc64)
+   - update the binary-to-platform matrixto indicate the existence of the newly created platform specific binary
+   - redirect the empty symbolic link to point to that binary(see above)
+   - proceed with loading that binary (see above)
+
+It is important to note, that after the first execution of a program on a specific platform, all required binaries will be available and subsequent executions of that program can simply leverage these binaries as if they were provided from the outset.
+
+In another embodiment, a platform specific attribute is added to the binary files located in a file system(e.g. ppc64 to libessl.so), i.e. there might exist several binaries (one for each platform) with identical names in the file system. The loader would then look for the platform specific binary using this new platform specific attribute and then proceed analogous to the link-based embodiment described above. This could be easily implemented leveraging the Alternate Data Streams feature of the Windows NTFS file system, see[3] empty links platform specific binaries x86PPC64ARMv8/usr/ibm/server/usr/ibm/server_x86/usr/ibm/server_ppc64NULL/usr/ibm/libessl.soNULL/usr/ibm/libessl_ppc64.so/usr/ibm/libessl_armv8.soFigure 1: binary-to-platform matrix indicating the existing binaries for each supported platform
 Figure 2: flowdiagram of loading a binary (an executable or ashared library)startcheck type of current platform check binary-to-platform matrixto check whetheran appropriate binary for current platform exists?create appropriate binary for current platformupdate binary-to-platform matrixredirect empty symbolic link tothat binaryload the binarystopyesno
-References1.Fat binary.Retrieved September30, 2019, fromhttps://en.wikipedia.org/wiki/Fat_binary#NeXTSTEP_Multi-Architecture_Binaries2.Compiling for Multiple Architectures: Retrieved September30, 2019, fromhttps://www.gnu.org/software/bash/manual/html_node/Compiling-For-Multiple-Architectures.html3.Leverage multi-CPU architecture support: Retrieved September30, 2019, fromhttps://docs.docker.com/docker-for-mac/multi-arch/4.Introduction to Alternate Data Streams. Retrieved September 30, 2019, fromhttps://blog.malwarebytes.com/101/2015/07/introduction-to-alternate-data-streams/
+
+References
+1.Fat binary.Retrieved September30, 2019, fromhttps://en.wikipedia.org/wiki/Fat_binary#NeXTSTEP_Multi-Architecture_Binaries
+2.Compiling for Multiple Architectures: Retrieved September30, 2019, fromhttps://www.gnu.org/software/bash/manual/html_node/Compiling-For-Multiple-Architectures.html
+3.Leverage multi-CPU architecture support: Retrieved September30, 2019, fromhttps://docs.docker.com/docker-for-mac/multi-arch/
+4.Introduction to Alternate Data Streams. Retrieved September 30, 2019, fromhttps://blog.malwarebytes.com/101/2015/07/introduction-to-alternate-data-streams/
 
 
 
