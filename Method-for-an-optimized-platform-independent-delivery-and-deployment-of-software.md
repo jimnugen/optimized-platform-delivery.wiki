@@ -1,3 +1,10 @@
+Authors:
+* Altevogt, Peter
+* Kehrer, Gerd
+* Nugen, James
+* Pasichnyk, Ihor
+* Rutz, Olaf
+
 ## Technical Field
 The presentinvention is related to the field of delivery and deployment of software and more particularly to a platform independent delivery and deployment of software.
 ## Background
@@ -53,3 +60,8 @@ References
 
 
 
+[Altevogt, Peter](https://w3-connections.ibm.com/profiles/html/simpleSearch.do?searchBy=email&lang=en_us&searchFor=peter.altevogt@de.ibm.com)
+[Kehrer, Gerd](https://w3-connections.ibm.com/profiles/html/simpleSearch.do?searchBy=email&lang=en_us&searchFor=gerd.kehrer@de.ibm.com)
+[Nguyen, Kim](https://w3-connections.ibm.com/profiles/html/simpleSearch.do?searchBy=email&lang=en_us&searchFor=Jim.Nugen@ibm.com)
+[Pasichnyk, Ihor](https://w3-connections.ibm.com/profiles/html/simpleSearch.do?searchBy=email&lang=en_us&searchFor=Ihor.Pasichnyk@ibm.com)
+[Rutz, Olaf](https://w3-connections.ibm.com/profiles/html/simpleSearch.do?searchBy=email&lang=en_us&searchFor=RUTZ@de.ibm.com)
